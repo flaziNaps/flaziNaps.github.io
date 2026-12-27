@@ -1,12 +1,21 @@
 ---
 import type { Project } from '../data/projects';
 import { path } from '../lib/urls';
-interface Props { project: Project; eager?: boolean }
-const {project:p, eager = false} = Astro.props;
+interface Props { project: Project; eager?: boolean; note?: { slug: string; title: string } }
+const {project:p, eager = false, note} = Astro.props;
 ---
 <article class="project-card">
-
-  <div class="project-body"><h3>{p.name}</h3><p>{p.description}</p><ul class="tags" aria-label="技术栈">{p.stack.map(tag => <li>{tag}</li>)}</ul>
-  <div class="project-links"><a href={p.repoUrl} aria-label={`${p.name} 的 GitHub 仓库`}>GitHub</a>{p.demoUrl && <a href={p.demoUrl} aria-label={`${p.name} 的 Demo`}>Demo</a>}</div></div>
+  <div class="project-body">
+    <h3>{p.name}</h3>
+    <p>{p.description}</p>
+    <div class="project-details">
+      <ul class="tags" aria-label="技术栈">{p.stack.map(tag => <li>{tag}</li>)}</ul>
+      <div class="project-links">
+        {note && <a class="project-note" href={path(`posts/${note.slug}/`)} aria-label={`${p.name} 开发笔记《${note.title}》`}>开发笔记</a>}
+        <a href={p.repoUrl} aria-label={`${p.name} 的 GitHub 仓库`}>GitHub</a>
+        {p.demoUrl && <a href={p.demoUrl} aria-label={`${p.name} 的 Demo`}>Demo</a>}
+      </div>
+    </div>
+  </div>
   {p.image && <div class="project-media"><div class="image-window"><img src={path(p.image.src)} alt={p.image.alt} width={p.image.width} height={p.image.height} loading={eager ? 'eager' : 'lazy'} decoding="async" /></div></div>}
 </article>

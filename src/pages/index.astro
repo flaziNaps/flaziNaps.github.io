@@ -7,12 +7,12 @@ import {projects} from '../data/projects';
 import {getPosts} from '../lib/posts';
 import {path} from '../lib/urls';
 import {langOf} from '../lib/lang';
-import heroArt from '../assets/hero-handdrawn.webp';
+import Coast from '../components/Coast.astro';
 const posts = await getPosts();
 ---
 <Base title={site.name}>
   <section class="hero">
-    <img class="hero-art" src={heroArt.src} width={heroArt.width} height={heroArt.height} alt="" aria-hidden="true" loading="eager" fetchpriority="high" />
+    <Coast />
     <div class="hero-inner entrance">
       <h1 lang={langOf(site.name)}>{site.name}</h1>
       <p class="intro">{site.description}</p>
@@ -20,11 +20,23 @@ const posts = await getPosts();
     </div>
   </section>
   {projects.length > 0 && <section id="projects" class:list={['home-section', {'single-project': projects.length === 1}]}>
-    <div class="section-heading"><h2>精选作品</h2></div>
-    <div class="project-grid">{projects.map((p,i) => <div class:list={[{'entrance':i<3}]} style={`--delay:${(i+1)*40}ms`}><ProjectCard project={p} eager={i===0} /></div>)}</div>
+    <div class="section-heading">
+      <h2>精选作品</h2>
+    </div>
+    <div class="project-grid">
+      {projects.map((project, i) => (
+        <div class:list={{entrance: i < 3}} style={`--delay:${(i + 1) * 40}ms`}>
+          <ProjectCard project={project} eager={i === 0}
+            note={posts.find(post => post.data.slug === project.noteSlug)?.data} />
+        </div>
+      ))}
+    </div>
   </section>}
   {posts.length > 0 ? <section class="home-section recent-posts">
-    <div class="section-heading"><h2>最近文章</h2><a href={path('posts/')}>全部文章</a></div>
+    <div class="section-heading">
+      <h2>最近文章</h2>
+      <a href={path('posts/')}>全部文章</a>
+    </div>
     <PostList posts={posts.slice(0,3)} />
   </section> : <p class="home-empty">暂无已发布文章。</p>}
 </Base>

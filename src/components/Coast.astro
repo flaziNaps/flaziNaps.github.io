@@ -1,0 +1,151 @@
+---
+import mobile from '../assets/hero-handdrawn.webp';
+import sea from '../assets/coast/sea.webp';
+---
+<div class="coast" aria-hidden="true">
+  <picture>
+    <source media="(min-width: 700px)" srcset={sea.src} width={sea.width} height={sea.height} />
+    <img class="hero-art" src={mobile.src} width={mobile.width} height={mobile.height}
+      alt="" loading="eager" fetchpriority="high" />
+  </picture>
+  <div class="town"></div>
+  <div class="pole"></div>
+  <div class="rail"></div>
+  <div class="traveler"></div>
+  <div class="leaves"></div>
+</div>
+
+<style>
+  .coast, picture {display:contents}
+  .coast > div {display:none}
+
+  @media (min-width:700px) {
+    .coast {
+      --pan:0;
+      --tilt:0;
+      display:block;
+      position:relative;
+      overflow:hidden;
+      min-height:clamp(348px, 30vw, 500px);
+      background:#254965;
+      clip-path:ellipse(126% 100% at 50% 0);
+      contain:paint;
+    }
+    /* 只压暗作者介绍所在的左侧，保留右侧的日光。 */
+    .coast::after {
+      content:"";
+      position:absolute;
+      inset:0;
+      background:linear-gradient(85deg, rgb(6 35 57 / .66), rgb(4 38 67 / .64) max(36%, 50% - 280px), transparent 60%);
+    }
+    /* 从进场点横穿整幅时，铺满画面的图层仍有足够的出血。 */
+    .coast > div, .hero-art {
+      display:block;
+      position:absolute;
+      inset:auto;
+      max-width:none;
+      background-repeat:no-repeat;
+      background-size:100% 100%;
+      pointer-events:none;
+      transform:translate3d(calc(var(--pan) * var(--travel)), calc(var(--tilt) * var(--travel) * .055), 0)
+        scaleX(var(--direction, 1));
+      transition:transform 650ms var(--ease-out-spring);
+    }
+    .coast[data-active] > div, .coast[data-active] .hero-art {
+      transition:transform 110ms ease-out;
+    }
+    .coast .hero-art {
+      --travel:.35vw;
+      inset:-1%;
+      width:102%;
+      height:102%;
+      object-fit:cover;
+      object-position:50% 76%;
+      mask-image:none;
+      animation:none;
+    }
+    .coast .town {
+      --travel:1.5vw;
+      width:104%;
+      height:124%;
+      left:-2%;
+      bottom:-3%;
+      background-image:url('../assets/coast/town.webp');
+    }
+    .coast .pole {
+      --travel:3.2vw;
+      --direction:-1;
+      width:120%;
+      height:222%;
+      left:-8%;
+      bottom:-2%;
+      background-image:url('../assets/coast/pole.webp');
+    }
+    .coast .rail {
+      --travel:5.3vw;
+      width:117%;
+      height:108%;
+      left:-11%;
+      bottom:-21%;
+      background-image:url('../assets/coast/rail.webp');
+    }
+    .coast .traveler {
+      --travel:5.8vw;
+      height:78%;
+      aspect-ratio:1;
+      left:60%;
+      bottom:-3%;
+      background-image:url('../assets/coast/traveler.webp');
+    }
+    .coast .leaves {
+      --travel:11vw;
+      width:140%;
+      height:175%;
+      left:-20%;
+      top:-28%;
+      background-image:url('../assets/coast/leaves.webp');
+      filter:blur(2.5px);
+    }
+  }
+</style>
+
+<script>
+  const scene = document.querySelector<HTMLElement>('.coast')!;
+  const hero = scene.closest<HTMLElement>('.hero')!;
+  const header = document.querySelector<HTMLElement>('.site-header')!;
+  const motion = matchMedia('(min-width: 700px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
+  let origin: { x: number; y: number } | undefined;
+
+  // 向下滚动时，在标题移到导航下方之前切回白底。
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(([entry]) => {
+      header.toggleAttribute('data-over-coast', entry.intersectionRatio >= .87);
+    }, { threshold: .87 }).observe(scene);
+  }
+
+  function moveScene(event: PointerEvent) {
+    if (!motion.matches || event.pointerType === 'touch') return;
+    // 以进入横幅的位置为原点，从边缘进入也不会跳动。
+    if (!origin) {
+      origin = { x: event.clientX, y: event.clientY };
+      scene.dataset.active = '';
+    }
+    const { clientWidth, clientHeight } = scene;
+    scene.style.setProperty('--pan', String((origin.x - event.clientX) / clientWidth));
+    scene.style.setProperty('--tilt', String((origin.y - event.clientY) / clientHeight));
+  }
+
+  function resetScene() {
+    origin = undefined;
+    delete scene.dataset.active;
+    scene.style.removeProperty('--pan');
+    scene.style.removeProperty('--tilt');
+  }
+
+  hero.addEventListener('pointermove', moveScene);
+  hero.addEventListener('pointerleave', resetScene);
+  hero.addEventListener('pointercancel', resetScene);
+  window.addEventListener('blur', resetScene);
+  window.addEventListener('resize', resetScene);
+  motion.addEventListener('change', resetScene);
+</script>

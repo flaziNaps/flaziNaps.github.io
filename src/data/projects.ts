@@ -3,6 +3,7 @@ import { https } from './site';
 export const projectSchema = z.object({
   name: z.string().min(1), description: z.string().min(1), stack: z.array(z.string().min(1)),
   repoUrl: https, demoUrl: https.optional(),
+  noteSlug: z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/).optional(),
   image: z.object({src: z.string().regex(/^\/(?!\/)/), alt: z.string().min(1), width: z.number().positive(), height: z.number().positive()}).optional(),
 });
 export type Project = z.infer<typeof projectSchema>;
@@ -13,6 +14,7 @@ export const projects = z.array(projectSchema).max(4).parse([
     description: '自己写一个 KV 存储项目，用来学习。',
     stack: ['C++', 'CMake'],
     repoUrl: 'https://github.com/flaziNaps/kv_v0',
+    noteSlug: 'first-writing',
   },
   {
     name: 'flazi 的个人博客',

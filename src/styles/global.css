@@ -53,6 +53,7 @@ main:focus {outline:none}
 .site-footer div {display:flex; gap:16px}
 .site-footer a {display:inline-flex; align-items:center; min-height:44px; min-width:44px}
 .hero {position:relative; overflow:hidden; padding-block:40px 32px}
+.project-links .project-note {display:none}
 .hero .intro {margin-top:0; margin-bottom:0}
 .hero h1 {font-size:var(--hero-size); line-height:1.1; margin-bottom:16px}
 .hero h1:lang(en) {letter-spacing:-.025em}
@@ -171,7 +172,120 @@ th {background:var(--surface); font-weight:600}
 @keyframes art-unfold {from {clip-path:inset(0 0 0 100%); opacity:.4} to {clip-path:inset(0); opacity:1}}
 @keyframes copy-confirm {from {opacity:.4} to {opacity:1}}
 @media(max-width:360px) {:root {--page-gutter:16px}}
-@media(min-width:700px) {:root {--page-gutter:32px; --nav-height:64px; --body-size:18px; --code-size:14px} .project-grid {grid-template-columns:repeat(2,minmax(0,1fr))} .hero {width:100vw; margin-inline:calc(50% - 50vw); min-height:360px; display:flex; align-items:center; padding-block:64px 48px} .hero-inner {width:min(1120px,calc(100% - var(--page-gutter)*2)); margin-inline:auto} .hero .intro {max-width:480px} .hero h1 {font-size:clamp(56px,4.5vw,72px)} .home-section {margin-top:48px} .project-body {padding:32px} .project-media {padding:24px} .page {padding-top:64px} .site-footer {margin-top:96px} .article-layout {margin-top:48px}}
+@media(min-width:700px) {
+  :root {--page-gutter:32px; --nav-height:64px; --body-size:18px; --code-size:14px}
+  .brand {font:italic 600 24px/1.2 var(--font-serif); letter-spacing:-.025em; gap:10px}
+  .brand-avatar {width:32px; height:32px}
+  .site-header nav {gap:24px; margin-right:-8px}
+  .site-header nav a {font-size:15px}
+  .site-header nav a[aria-current] {font-weight:600}
+  .site-header:has(+ main > .hero) nav a {transition:none}
+  .site-header[data-over-coast] {
+    background:transparent;
+    border-color:transparent;
+    backdrop-filter:none;
+  }
+  .site-header[data-over-coast]::before {
+    content:"";
+    position:absolute;
+    inset:0 0 -56px;
+    z-index:-1;
+    pointer-events:none;
+    background:linear-gradient(#08233cba, #08233ca6 38%, transparent);
+  }
+  .site-header[data-over-coast] nav a {color:white}
+  .site-header[data-over-coast] .brand {justify-content:center; gap:0}
+  .site-header[data-over-coast] .brand span {display:none}
+  .site-header[data-over-coast] .brand-avatar {
+    width:40px;
+    height:40px;
+    outline:2px solid rgb(255 255 255 / .55);
+  }
+  .site-header[data-over-coast] a:focus-visible,.hero a:focus-visible {outline-color:white}
+  .page {padding-top:64px}
+  .site-footer {margin-top:64px}
+  .article-layout {margin-top:48px}
+
+  body:has(.hero) {background-image:none}
+  main:has(>.hero) {width:100%; margin-top:calc(-1 * (var(--nav-height) + 1px))}
+  .home-section,.home-empty,.hero-inner {
+    width:min(1120px, calc(100% - var(--page-gutter)*2));
+    margin-inline:auto;
+  }
+  .single-project {margin-left:max(var(--page-gutter), 50% - 560px)}
+  .hero {display:grid; padding:0; margin-bottom:36px; isolation:isolate}
+  .hero:has(+ .home-empty) {padding:0; margin-bottom:24px}
+  .hero .coast,.hero-inner {grid-area:1/1}
+  .hero-inner {
+    align-self:center;
+    padding-block:calc(var(--nav-height) + 24px) 48px;
+    color:white;
+    text-shadow:0 1px 6px rgb(8 35 60 / .3);
+  }
+  .hero h1 {
+    font:italic 600 clamp(60px, 6vw, 88px)/1.1 var(--font-serif);
+    max-width:48%;
+  }
+  .hero .intro {font-size:clamp(17px,1.45vw,20px); max-width:44%; color:inherit}
+  .hero .hero-links {margin-top:16px}
+  .hero .text-link,.section-heading>a,.project-links a {
+    font-weight:500;
+    text-decoration-thickness:1px;
+    text-decoration-color:var(--control);
+    text-underline-offset:6px;
+  }
+  .hero .text-link {color:inherit; text-decoration-color:rgb(255 255 255 / .8)}
+  .hero .text-link:hover,.section-heading>a:hover,.project-links a:hover {
+    text-decoration-color:currentColor;
+    text-decoration-thickness:2px;
+  }
+
+  .home-section {margin-top:48px}
+  .section-heading {margin-bottom:20px}
+  .section-heading h2 {font-size:24px; color:#142f4a}
+  .project-grid {grid-template-columns:repeat(2,minmax(0,1fr))}
+  .project-card {
+    display:flex;
+    flex-direction:column;
+    background:var(--wash);
+    box-shadow:none;
+  }
+  .project-body {flex:1; display:flex; flex-direction:column; padding:28px 28px 16px}
+  .project-body p {margin-block:10px 20px; text-wrap:pretty}
+  .project-details {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    flex-wrap:wrap;
+    gap:4px 16px;
+    margin-top:auto;
+  }
+  .tags {margin:0; gap:4px 10px}
+  .tags li+li::before {content:"/"; margin-right:10px; color:var(--control)}
+  .project-links {margin-left:auto; flex-wrap:wrap}
+  .project-links .project-note {display:inline-flex}
+  .project-media {padding:24px}
+
+  .recent-posts {max-width:none}
+  .recent-posts .section-heading {margin-bottom:12px}
+  .post-row {
+    display:grid;
+    grid-template-columns:max(112px, 15%) minmax(0, 1fr) auto;
+    align-items:baseline;
+    column-gap:24px;
+    padding-block:16px 20px;
+  }
+  .post-row .post-meta {display:contents}
+  .post-row .post-meta span {grid-area:1 / 3}
+  .post-row h3 {grid-area:1 / 2; margin:0}
+  .post-row .summary {grid-column:2}
+}
+@media(700px <= width < 960px) {
+  .hero-inner {padding-block:calc(var(--nav-height) + 24px) 40px}
+  .project-details {flex-direction:column; align-items:flex-start}
+  .project-links {margin-left:0}
+  .project-body {padding:20px 20px 12px}
+}
 @media(min-width:1100px) {:root {--page-gutter:40px} .project-grid {grid-template-columns:repeat(12,minmax(0,1fr))} .project-grid>div {grid-column:span 6} .article-layout.has-toc {max-width:1020px; display:grid; grid-template-columns:minmax(0,700px) 200px; gap:120px} .toc-mobile {display:none} .toc-desktop {display:block; position:sticky; align-self:start; top:calc(var(--nav-height) + 24px); min-width:0} .toc-desktop .toc {max-height:calc(100dvh - var(--nav-height) - 72px)}}
 @media(min-width:1140px) {.article-layout.has-toc {max-width:1060px; grid-template-columns:minmax(0,700px) 240px}}
 @media(prefers-reduced-motion:reduce) {html {scroll-behavior:auto} *,*:before,*:after {animation:none!important; transition:none!important} .project-card:hover,.button:active,.copy-button:active:not([aria-disabled]) {transform:none}}
